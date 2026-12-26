@@ -49,15 +49,40 @@
 .followReport .followFooter{font-size:9pt;line-height:1.3;border-top:1px solid #ccd5ce;margin-top:10px;padding-top:7px}
 @media(max-width:620px){.followGrid{grid-template-columns:1fr}}
 @media print{#printArea:has(.followReport){padding:0}.followReport .comparePhoto img{height:61mm}.followReport .reportHeader{padding:9px 13px}}
- </style></head><body><dialog id="previewDialog" style="max-width:600px;width:92%;border:1px solid #ccd;border-radius:14px;max-height:85vh;overflow:auto"><div id="recordPreview"></div><button onclick="document.getElementById('previewDialog').close()">Fechar</button></dialog><dialog id="pdfDialog" style="max-width:440px;width:92%;border:1px solid #ccd;border-radius:14px"><h2>Gerar documento</h2><p>Escolha o PDF que deseja gerar para esta regulagem.</p><div class="actions"><button onclick="document.getElementById('pdfDialog').close();printRecord()">Relatório do proprietário</button><button onclick="document.getElementById('pdfDialog').close();printOperator()">Ficha verde do operador</button><button onclick="document.getElementById('pdfDialog').close();printComparison()">Relatório antes e depois</button><button class="secondary" onclick="document.getElementById('pdfDialog').close()">Cancelar</button></div></dialog><div class="wrap"><header><h1>🚜 AgroRegula</h1><div>Calibração de pulverizadores • Ordem de aplicação • Histórico</div></header><div class="panel actions"><button onclick="newRecord()">+ Nova regulagem</button><button onclick="saveRecord()">Salvar regulagem</button><button onclick="printRecord()">PDF proprietário</button><button onclick="printOperator()">🟩 Ficha verde do operador</button><button class="secondary" onclick="exportData()">Exportar backup</button><button class="secondary" onclick="document.getElementById('backup').click()">Importar backup</button><input id="backup" type="file" accept="application/json" class="hide" onchange="importData(event)"></div><div class="panel"><h2>1. Identificação</h2><div class="grid"><div><label>Fazenda</label><input id="farm" list="farmCatalog" placeholder="Digite ou selecione a fazenda"><datalist id="farmCatalog"></datalist></div><div><label>Proprietário</label><input id="owner"></div><div><label>Data</label><input type="date" id="date"></div><div><label>Operador</label><input id="operator"></div><div><label>Responsável pela regulagem</label><input id="tech" placeholder="Seu nome"></div><div><label>CREA</label><input id="crea" placeholder="Número do CREA"></div><div><label>Área a aplicar (ha)</label><input type="number" id="area" min="0" step="any"></div></div></div><div class="panel"><h2>Plantas-alvo (até 6)</h2><p class="muted">Pesquise pelo nome popular ou científico. Se não encontrar, digite manualmente. Campos vazios não vão para o relatório.</p><div id="plantRows"></div><button class="secondary" onclick="addPlant()">+ Adicionar planta</button><datalist id="plantCatalog"></datalist></div><div class="panel"><h2>2. Equipamento e regulagem</h2><div class="grid"><div><label>Pulverizador</label><select id="equipment" onchange="selectEquipment()"><option value="Condor PEC BC 600 L">Condor PEC BC 600 L</option><option value="Pulverizador 2.000 L - 3 bicos">Pulverizador 2.000 L - 3 bicos</option><option value="Outro">Outro / Personalizado</option></select></div><div><label>Modelo / descrição (editável)</label><input id="model"></div><div><label>Capacidade tanque (L)</label><input type="number" id="tank" value="600" min="0" step="any"></div><div><label>Quantidade de bicos</label><input type="number" id="nozzles" value="1" min="1"></div><div><label>Marca/modelo do trator</label><input id="tractor"></div><div><label>Marcha</label><input id="gear"></div><div><label>Rotação motor (RPM)</label><input id="rpm" type="number"></div><div><label>Pressão (bar ou psi)</label><input id="pressure" placeholder="Ex.: 3 bar"></div><div><label>Identificação geral das pontas (opcional)</label><input id="tip" placeholder="Ex.: Magnojet XT preta"></div><div><label>Distância de teste (m)</label><select id="distance"><option>50</option><option>25</option><option value="other">Outra</option></select></div><div><label>Outra distância (m), se aplicável</label><input id="otherDistance" type="number" step="any"></div><div><label>Tempo percurso (segundos)</label><input id="travelTime" type="number" min="0" step="any"></div><div><label>Largura efetiva faixa (m)</label><input id="width" type="number" min="0" step="any"></div><div><label>Litros coletados (total)</label><input id="collected" type="number" min="0" step="any"></div><div><label>Tempo coleta (segundos)</label><input id="collectTime" type="number" min="0" step="any"></div><div><label>Volume desejado (L/ha) — opcional</label><input id="desired" type="number" min="0" step="any"></div></div><div class="product"><b>Pontas instaladas (modelo e cor)</b><p class="muted">Registre cada conjunto. A cor e o código ajudam a verificar alterações posteriores.</p><div id="tipRows"></div><button class="secondary" onclick="addTip()">+ Adicionar conjunto de pontas</button></div><p class="muted">A coleta deve representar a vazão total de todos os bicos ativos. Se medir cada bico separadamente, some os volumes coletados no mesmo intervalo.</p><div class="results" id="results"></div></div><div class="panel"><h2>3. Produtos e dosagens</h2><div id="products"></div><button class="secondary" onclick="addProduct()">+ Adicionar produto</button><p class="muted">Digite 500 e selecione mL/ha para 500 mililitros; ou digite 0,5 e selecione L/ha. A quantidade por tanque será convertida e identificada claramente no PDF.</p></div><div class="panel"><h2>4. Condições e observações</h2><div class="grid"><div><label>Estádio / porte da vegetação</label><select id="stage"><option value="">Selecionar</option><option>Baixo</option><option>Médio</option><option>Alto</option></select></div><div><label>Efeito guarda-chuva</label><select id="umbrella"><option value="">Selecionar</option><option>Sim</option><option>Não</option></select></div><div><label>Última chuva (mm)</label><input id="rain" type="number" step="any"></div><div><label>Data da última chuva</label><input id="rainDate" type="date"></div><div><label>pH da água</label><input id="ph" type="number" min="0" max="14" step="any"></div><div><label>pH corrigido?</label><select id="phAdjusted"><option value="">Selecionar</option><option>Sim</option><option>Não</option></select></div><div><label>Temperatura (°C)</label><input id="temperature" type="number" step="any"></div><div><label>Umidade relativa (%)</label><input id="humidity" type="number" step="any"></div><div><label>Vento (km/h)</label><input id="wind" type="number" step="any"></div><div><label>Data/hora de início da aplicação</label><input id="start" type="datetime-local"></div><div><label>Data/hora de término</label><input id="end" type="datetime-local"></div></div><p><label>Orientações e observações</label><textarea id="notes"></textarea></p><p><label>Ocorrências / alterações na execução</label><textarea id="occurrences"></textarea></p><div class="notice">A ficha registra os dados informados, mas não substitui receituário agronômico, bula, avaliação das condições climáticas, exigências legais ou conferência da calibração. Assinaturas comprovam o recebimento/registro das orientações, não garantem sua execução.</div></div><div class="panel"><h2>5. Fotografias da regulagem (até 3)</h2><p class="muted">Fotos arquivadas com o registro e incluídas no backup. Não aparecem nos PDFs. Fotografe preferencialmente o código e a cor da ponta.</p><input type="file" id="photoInput" accept="image/*" multiple onchange="addPhotos(event)"><div id="photoList" class="grid"></div><p class="muted">Fotos são compactadas para reduzir espaço. Faça backup após registrar as imagens.</p></div><div class="panel" id="followPanel"><details id="followDetails"><summary class="followSummary"><span><b>Acompanhamento antes e depois</b><small>2 fotos • datas • avaliação técnica</small></span></summary>
-<p class="muted">Registre a mesma área antes e após o tratamento. Você pode salvar a primeira foto e voltar depois para completar a comparação.</p>
+
+.multiEntry{padding:10px;margin:10px 0;border:1px solid #d3dfd6;border-radius:9px;background:white}
+.multiEntry .entryTop{display:flex;align-items:center;justify-content:space-between;gap:7px}
+.multiEntry .entryTop b{font-size:13px;color:#174c36}
+.multiEntry .entryActions{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.multiEntry .entryActions button{font-size:12px;padding:8px 10px;margin:0}
+.multiEntry textarea{min-height:55px}
+.followReport .pairCount{font-size:9pt;color:#466453;margin-top:4px}
+.followReport .comparisonRow{display:block}
+.followReport .comparePhoto .missingPhoto{padding:20px 8px;text-align:center;color:#64736a;font-size:10pt}
+.followReport .comparisonRow.compareSideBySide{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3mm;align-items:start}
+.followReport .comparisonRow.compareSideBySide .photoCaption{display:block;line-height:1.25}
+.followReport .comparisonRow.compareSideBySide .photoCaption span{display:block}
+.followReport .comparisonRow.compareSideBySide .comparePhoto img{height:130mm}
+.followReport .comparisonRow.compareSideBySide .missingPhoto{min-height:130mm;display:flex;align-items:center;justify-content:center}
+.followReport .comparisonRow.compareStacked .comparePhoto img{height:57mm}
+.followReport .comparisonRow.compareStacked .missingPhoto{min-height:20mm}
+@media print{
+  .comparisonPage+.comparisonPage{break-before:page;page-break-before:always}
+  .followReport .comparePhoto{margin-top:7px}
+  .followReport .reportMeta{padding:6px 0}
+  .followReport .comparisonRow.compareSideBySide .comparePhoto img{height:130mm}
+  .followReport .comparisonRow.compareStacked .comparePhoto img{height:57mm}
+  .followReport .assessment{margin-top:7px}
+}
+ </style></head><body><dialog id="previewDialog" style="max-width:600px;width:92%;border:1px solid #ccd;border-radius:14px;max-height:85vh;overflow:auto"><div id="recordPreview"></div><button onclick="document.getElementById('previewDialog').close()">Fechar</button></dialog><dialog id="pdfDialog" style="max-width:440px;width:92%;border:1px solid #ccd;border-radius:14px"><h2>Gerar documento</h2><p>Escolha o PDF que deseja gerar para esta regulagem.</p><div class="actions"><button onclick="document.getElementById('pdfDialog').close();printRecord()">Relatório do proprietário</button><button onclick="document.getElementById('pdfDialog').close();printOperator()">Ficha verde do operador</button><button onclick="document.getElementById('pdfDialog').close();printComparison()">Relatório antes e depois</button><button class="secondary" onclick="document.getElementById('pdfDialog').close()">Cancelar</button></div></dialog><div class="wrap"><header><h1>🚜 AgroRegula</h1><div>Calibração de pulverizadores • Ordem de aplicação • Histórico</div></header><div class="panel actions"><button onclick="newRecord()">+ Nova regulagem</button><button onclick="saveRecord()">Salvar regulagem</button><button onclick="printRecord()">PDF proprietário</button><button onclick="printOperator()">🟩 Ficha verde do operador</button><button class="secondary" onclick="exportData()">Exportar backup</button><button class="secondary" onclick="document.getElementById('backup').click()">Importar backup</button><input id="backup" type="file" accept="application/json" class="hide" onchange="importData(event)"></div><div class="panel"><h2>1. Identificação</h2><div class="grid"><div><label>Fazenda</label><input id="farm" list="farmCatalog" placeholder="Digite ou selecione a fazenda"><datalist id="farmCatalog"></datalist></div><div><label>Proprietário</label><input id="owner"></div><div><label>Data</label><input type="date" id="date"></div><div><label>Operador</label><input id="operator"></div><div><label>Responsável pela regulagem</label><input id="tech" placeholder="Seu nome"></div><div><label>CREA</label><input id="crea" placeholder="Número do CREA"></div><div><label>Área a aplicar (ha)</label><input type="number" id="area" min="0" step="any"></div></div></div><div class="panel"><h2>Plantas-alvo (até 6)</h2><p class="muted">Pesquise pelo nome popular ou científico. Se não encontrar, digite manualmente. Campos vazios não vão para o relatório.</p><div id="plantRows"></div><button class="secondary" onclick="addPlant()">+ Adicionar planta</button><datalist id="plantCatalog"></datalist></div><div class="panel"><h2>2. Equipamento e regulagem</h2><div class="grid"><div><label>Pulverizador</label><select id="equipment" onchange="selectEquipment()"><option value="Condor PEC BC 600 L">Condor PEC BC 600 L</option><option value="Pulverizador 2.000 L - 3 bicos">Pulverizador 2.000 L - 3 bicos</option><option value="Outro">Outro / Personalizado</option></select></div><div><label>Modelo / descrição (editável)</label><input id="model"></div><div><label>Capacidade tanque (L)</label><input type="number" id="tank" value="600" min="0" step="any"></div><div><label>Quantidade de bicos</label><input type="number" id="nozzles" value="1" min="1"></div><div><label>Marca/modelo do trator</label><input id="tractor"></div><div><label>Marcha</label><input id="gear"></div><div><label>Rotação motor (RPM)</label><input id="rpm" type="number"></div><div><label>Pressão (bar ou psi)</label><input id="pressure" placeholder="Ex.: 3 bar"></div><div><label>Identificação geral das pontas (opcional)</label><input id="tip" placeholder="Ex.: Magnojet XT preta"></div><div><label>Distância de teste (m)</label><select id="distance"><option>50</option><option>25</option><option value="other">Outra</option></select></div><div><label>Outra distância (m), se aplicável</label><input id="otherDistance" type="number" step="any"></div><div><label>Tempo percurso (segundos)</label><input id="travelTime" type="number" min="0" step="any"></div><div><label>Largura efetiva faixa (m)</label><input id="width" type="number" min="0" step="any"></div><div><label>Litros coletados (total)</label><input id="collected" type="number" min="0" step="any"></div><div><label>Tempo coleta (segundos)</label><input id="collectTime" type="number" min="0" step="any"></div><div><label>Volume desejado (L/ha) — opcional</label><input id="desired" type="number" min="0" step="any"></div></div><div class="product"><b>Pontas instaladas (modelo e cor)</b><p class="muted">Registre cada conjunto. A cor e o código ajudam a verificar alterações posteriores.</p><div id="tipRows"></div><button class="secondary" onclick="addTip()">+ Adicionar conjunto de pontas</button></div><p class="muted">A coleta deve representar a vazão total de todos os bicos ativos. Se medir cada bico separadamente, some os volumes coletados no mesmo intervalo.</p><div class="results" id="results"></div></div><div class="panel"><h2>3. Produtos e dosagens</h2><div id="products"></div><button class="secondary" onclick="addProduct()">+ Adicionar produto</button><p class="muted">Digite 500 e selecione mL/ha para 500 mililitros; ou digite 0,5 e selecione L/ha. A quantidade por tanque será convertida e identificada claramente no PDF.</p></div><div class="panel"><h2>4. Condições e observações</h2><div class="grid"><div><label>Estádio / porte da vegetação</label><select id="stage"><option value="">Selecionar</option><option>Baixo</option><option>Médio</option><option>Alto</option></select></div><div><label>Efeito guarda-chuva</label><select id="umbrella"><option value="">Selecionar</option><option>Sim</option><option>Não</option></select></div><div><label>Última chuva (mm)</label><input id="rain" type="number" step="any"></div><div><label>Data da última chuva</label><input id="rainDate" type="date"></div><div><label>pH da água</label><input id="ph" type="number" min="0" max="14" step="any"></div><div><label>pH corrigido?</label><select id="phAdjusted"><option value="">Selecionar</option><option>Sim</option><option>Não</option></select></div><div><label>Temperatura (°C)</label><input id="temperature" type="number" step="any"></div><div><label>Umidade relativa (%)</label><input id="humidity" type="number" step="any"></div><div><label>Vento (km/h)</label><input id="wind" type="number" step="any"></div><div><label>Data/hora de início da aplicação</label><input id="start" type="datetime-local"></div><div><label>Data/hora de término</label><input id="end" type="datetime-local"></div></div><p><label>Orientações e observações</label><textarea id="notes"></textarea></p><p><label>Ocorrências / alterações na execução</label><textarea id="occurrences"></textarea></p><div class="notice">A ficha registra os dados informados, mas não substitui receituário agronômico, bula, avaliação das condições climáticas, exigências legais ou conferência da calibração. Assinaturas comprovam o recebimento/registro das orientações, não garantem sua execução.</div></div><div class="panel"><h2>5. Fotografias da regulagem (até 3)</h2><p class="muted">Fotos arquivadas com o registro e incluídas no backup. Não aparecem nos PDFs. Fotografe preferencialmente o código e a cor da ponta.</p><input type="file" id="photoInput" accept="image/*" multiple onchange="addPhotos(event)"><div id="photoList" class="grid"></div><p class="muted">Fotos são compactadas para reduzir espaço. Faça backup após registrar as imagens.</p></div><div class="panel" id="followPanel"><details id="followDetails"><summary class="followSummary"><span><b>Acompanhamento antes e depois</b><small>Até 3 fotos no antes e 3 no depois</small></span></summary>
+<p class="muted">Registre a mesma área antes e após o tratamento. Selecione até 3 fotos de cada etapa; organize as imagens na mesma ordem dos pontos fotografados para facilitar a comparação.</p>
 <div><label for="followArea">Pasto / local do registro (opcional)</label><input id="followArea" maxlength="100" placeholder="Ex.: Pasto da represa"></div>
 <div class="followGrid">
-<section class="followCard"><h3>ANTES DA APLICAÇÃO</h3><label for="beforeDate">Data da foto</label><input id="beforeDate" type="date"><label for="beforeFile">Anexar foto do antes</label><input id="beforeFile" type="file" accept="image/*" onchange="addComparisonPhoto('before',event)"><div id="beforePreview" class="followPreview" aria-live="polite"></div><label for="beforeNote">Observação (opcional)</label><textarea id="beforeNote" maxlength="180" placeholder="Ex.: Infestação observada na visita"></textarea></section>
-<section class="followCard"><h3>DEPOIS DA APLICAÇÃO</h3><label for="afterDate">Data da foto</label><input id="afterDate" type="date"><label for="afterFile">Anexar foto do depois</label><input id="afterFile" type="file" accept="image/*" onchange="addComparisonPhoto('after',event)"><div id="afterPreview" class="followPreview" aria-live="polite"></div><label for="afterNote">Observação (opcional)</label><textarea id="afterNote" maxlength="180" placeholder="Ex.: Evolução observada no retorno"></textarea></section>
+<section class="followCard"><h3>ANTES DA APLICAÇÃO</h3><p id="beforeCount" class="muted"></p><label for="beforeFile">Adicionar fotos (até 3)</label><input id="beforeFile" type="file" accept="image/*" multiple onchange="addComparisonPhotos('before',event)"><p class="muted" style="font-size:12px">Selecione várias fotos juntas ou volte aqui para adicionar outra.</p><div id="beforePreview" class="followPreview" aria-live="polite"></div></section>
+<section class="followCard"><h3>DEPOIS DA APLICAÇÃO</h3><p id="afterCount" class="muted"></p><label for="afterFile">Adicionar fotos (até 3)</label><input id="afterFile" type="file" accept="image/*" multiple onchange="addComparisonPhotos('after',event)"><p class="muted" style="font-size:12px">Selecione várias fotos juntas ou volte aqui para adicionar outra.</p><div id="afterPreview" class="followPreview" aria-live="polite"></div></section>
 </div>
 <p><label for="followAssessment">Avaliação técnica / recomendações</label><textarea id="followAssessment" maxlength="420" placeholder="Registre o que observou no retorno e as próximas orientações."></textarea></p>
-<p class="muted">As fotos são compactadas e ficam no histórico e no backup. O relatório comparativo é separado da ficha do operador.</p>
+<p class="muted">Fotos compactadas, com data e observação individual. O acompanhamento pode ser salvo incompleto. No PDF, fotos verticais ficam lado a lado e horizontais uma abaixo da outra. Faça backup regularmente.</p>
 <div class="actions"><button onclick="saveRecord()">Salvar acompanhamento</button><button class="secondary" onclick="printComparison()">Gerar PDF antes e depois</button></div></details></div><div class="panel"><h2>6. Histórico de regulagens</h2><p class="muted">Abra uma fazenda e escolha o ano para consultar as regulagens. Os registros existentes são organizados automaticamente.</p><input id="search" placeholder="Buscar fazenda, proprietário, produto ou data" oninput="renderHistory()"><p id="historyCount" class="muted" aria-live="polite"></p><div id="history"></div><p class="muted">Registros armazenados neste navegador/dispositivo. Versões anteriores de registros editados são preservadas para backup. Exporte backups regularmente: limpar dados do navegador ou trocar de celular pode apagar o histórico.</p></div></div><div id="printArea"></div><script>
 const ids=['farm','owner','date','operator','tech','crea','area','equipment','model','tank','nozzles','tractor','gear','rpm','pressure','tip','distance','otherDistance','travelTime','width','collected','collectTime','desired','stage','umbrella','rain','rainDate','ph','phAdjusted','temperature','humidity','wind','start','end','notes','occurrences'];let activeId=null;let productRows=[];let plantRows=['',''];let tipRows=[];let photos=[];let comparison={};let comparisonEpoch=0;let comparisonPending=0;const $=id=>document.getElementById(id);const num=id=>Number($(id).value);const fmt=(x,d=2)=>Number.isFinite(x)?x.toLocaleString('pt-BR',{maximumFractionDigits:d,minimumFractionDigits:d}):'—';const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));function selectEquipment(){let e=$('equipment').value;if(e.includes('600')){$('tank').value=600;$('nozzles').value=1}else if(e.includes('2.000')){$('tank').value=2000;$('nozzles').value=3}$('model').value=e==='Outro'?'':e;calculate()}
 function addProduct(p={name:'',dose:'',unit:'L/ha'}){productRows.push({...p,id:crypto.randomUUID()});renderProducts()};function renderProducts(){let root=$('products');root.innerHTML=productRows.map((p,i)=>`<div class="product grid"><div><label>Produto ${i+1}</label><input data-p="${p.id}" data-k="name" value="${esc(p.name)}" placeholder="Nome do produto"></div><div><label>Dose por hectare</label><input type="number" min="0" step="any" data-p="${p.id}" data-k="dose" value="${esc(p.dose)}"></div><div><label>Unidade</label><select data-p="${p.id}" data-k="unit">${['L/ha','mL/ha','kg/ha','g/ha'].map(u=>`<option ${p.unit===u?'selected':''}>${u}</option>`).join('')}</select></div><div><label>Remover</label><button class="danger" onclick="removeProduct('${p.id}')">Excluir</button></div></div>`).join('');root.querySelectorAll('[data-p]').forEach(el=>el.addEventListener('input',()=>{let p=productRows.find(x=>x.id===el.dataset.p);p[el.dataset.k]=el.value;calculate()}));calculate()};function removeProduct(id){productRows=productRows.filter(p=>p.id!==id);renderProducts()}
@@ -150,82 +175,152 @@ function renderPhotos(){$('photoList').innerHTML=photos.map((p,i)=>`<div class="
 function printOperator(){let o=values(),c=calc(o);if(!o.farm||!c.valid||!(Number(o.tank)>0)){alert('Preencha a fazenda e os dados de calibração antes de gerar a ficha.');return}let products=c.products.filter(p=>p.name&&doseNumber(p.dose)>0);if(!products.length){alert('Adicione ao menos um produto com dosagem.');return}let adjusted=[];if(confirm('Deseja ajustar manualmente as quantidades por tanque?\nOK: ajustar | Cancelar: usar valores calculados.')){for(let p of products){let unit=doseUnit(p),n=p.perTank;if(unit==='mL'&&n>=1000){unit='L';n/=1000}if(unit==='g'&&n>=1000){unit='kg';n/=1000}let raw=prompt(p.name+'\nQuantidade calculada: '+doseFmt(n,unit)+' '+unit+'\nInforme a quantidade autorizada por tanque em '+unit+':',String(Number(n.toFixed(8))).replace('.',','));if(raw===null)return;let v=Number(raw.trim().replace(',','.'));if(!raw.trim()||!Number.isFinite(v)||v<=0){alert('Quantidade inválida. Ficha não emitida.');return}adjusted.push({name:p.name,unit,n,v,changed:Math.abs(v-n)>1e-7})}let changes=adjusted.filter(p=>p.changed);if(changes.length&&!confirm('Confirme a autorização técnica e a conformidade com bula e receituário:\n'+changes.map(p=>p.name+': '+doseFmt(p.n,p.unit)+' → '+doseFmt(p.v,p.unit)+' '+p.unit+' ('+((p.v/p.n-1)*100).toFixed(2)+'%)').join('\n')+'\nAs doses originais permanecem no histórico. Registre a alteração nas ocorrências e salve a regulagem.'))return;if(changes.length){let note='Ajuste autorizado para ficha do operador: '+changes.map(p=>p.name+': '+doseFmt(p.n,p.unit)+' → '+doseFmt(p.v,p.unit)+' '+p.unit+'/tanque').join('; ');$('occurrences').value=[$('occurrences').value,note].filter(Boolean).join('\n');}}let rows=products.map((p,i)=>`<div class="oprow"><span>${esc(p.name)}</span><b>${adjusted[i]?doseFmt(adjusted[i].v,adjusted[i].unit)+' '+adjusted[i].unit:quantityFmt(p.perTank,doseUnit(p))}</b></div>`).join('');$('printArea').innerHTML=`<h1 style="color:#174c36">FICHA DO OPERADOR</h1><p style="text-align:center;font-size:13pt"><b>${esc(o.farm)}</b><br>Operador: ${esc(o.operator)} | ${brDate(o.date)}</p><div class="opgrid"><div class="opgreen"><small>MARCHA</small><div class="opbig">${esc(o.gear||'Conferir')}</div></div><div class="opgreen"><small>ROTAÇÃO</small><div class="opbig">${esc(o.rpm||'Conferir')} RPM</div></div></div><div class="opgreen" style="text-align:center"><small>TANQUE</small><div class="opbig">${fmt(Number(o.tank),0)} LITROS</div></div><h2 style="text-align:center;color:#174c36">PRODUTOS POR TANQUE CHEIO</h2>${rows}<p><b>Pontas:</b> ${esc(tipText(o)||'Conferir configuração da regulagem')}</p><p><b>Volume de aplicação:</b> ${fmt(c.rate,1)} L/ha</p><div class="opgreen"><b>ATENÇÃO:</b> Não alterar dosagens, pontas, marcha ou rotação sem autorização técnica. Conferir condições de aplicação, EPI e instruções técnicas. Se o tanque for parcial, solicitar nova quantidade dos produtos.</div><div class="sign"><div>${esc(o.tech||'Responsável pela regulagem')}<br>CREA: ${esc(o.crea||'')}<br>Assinatura</div><div>${esc(o.operator||'Operador')}<br>Assinatura de recebimento</div></div>`;window.print()}
 
 
+
+const MAX_COMPARISON_PHOTOS=3;
 function validPhotoData(v){return typeof v==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/i.test(v)}
+function blankComparisonSlot(){return {date:'',note:'',photo:null}}
+function cleanComparisonSlot(v){return {date:String(v?.date||''),note:String(v?.note||''),photo:validPhotoData(v?.photo?.data)?{name:String(v.photo.name||'Foto'),data:v.photo.data}:null}}
+function unpackComparisonSide(v){
+  const entries=Array.isArray(v)?v:[v,...(Array.isArray(v?.extra)?v.extra:[])];
+  const out=entries.slice(0,MAX_COMPARISON_PHOTOS).map(cleanComparisonSlot);
+  return out.length?out:[blankComparisonSlot()];
+}
 function cleanComparison(x){
-  const slot=v=>({date:String(v?.date||''),note:String(v?.note||''),photo:validPhotoData(v?.photo?.data)?{name:String(v.photo.name||'Foto'),data:v.photo.data}:null});
-  return {area:String(x?.area||''),assessment:String(x?.assessment||''),before:slot(x?.before),after:slot(x?.after)};
+  return {area:String(x?.area||''),assessment:String(x?.assessment||''),before:unpackComparisonSide(x?.before),after:unpackComparisonSide(x?.after)};
+}
+function syncComparisonForm(){
+  // Before the initial render, the extra fields may not exist yet.
+  if(!Array.isArray(comparison.before)||!Array.isArray(comparison.after))comparison=cleanComparison(comparison);
+  comparison.area=$('followArea')?.value??comparison.area;
+  comparison.assessment=$('followAssessment')?.value??comparison.assessment;
+  for(const side of ['before','after']){
+    comparison[side].forEach((slot,i)=>{
+      const d=$('cmpDate-'+side+'-'+i),n=$('cmpNote-'+side+'-'+i);
+      if(d)slot.date=d.value;
+      if(n)slot.note=n.value;
+    });
+  }
 }
 function readComparisonForm(){
-  const old=cleanComparison(comparison);
-  return {area:$('followArea').value,assessment:$('followAssessment').value,before:{date:$('beforeDate').value,note:$('beforeNote').value,photo:old.before.photo},after:{date:$('afterDate').value,note:$('afterNote').value,photo:old.after.photo}};
+  syncComparisonForm();
+  const pack=arr=>({...arr[0],extra:arr.slice(1).map(x=>({...x}))});
+  // Retain the first photo in the original saved schema so older records are compatible.
+  return {area:comparison.area,assessment:comparison.assessment,before:pack(comparison.before),after:pack(comparison.after)};
 }
-function renderComparisonPhoto(side){
-  const photo=comparison[side]?.photo;
-  $(side+'Preview').innerHTML=photo?'<img src="'+esc(photo.data)+'" alt="Foto '+(side==='before'?'do antes':'do depois')+'"><button type="button" class="secondary" onclick="removeComparisonPhoto(\''+side+'\')">Remover foto</button>':'<div class="emptyPhoto">Nenhuma foto anexada.</div>';
+function renderComparisonSide(side){
+  const entries=comparison[side],count=entries.filter(x=>x.photo).length;
+  $(side+'Count').textContent=count+' de '+MAX_COMPARISON_PHOTOS+' fotos';
+  $(side+'File').disabled=count>=MAX_COMPARISON_PHOTOS;
+  $(side+'Preview').innerHTML=entries.map((slot,i)=>{
+    const photo=slot.photo,id=side+'-'+i;
+    return '<div class="multiEntry"><div class="entryTop"><b>Foto '+(i+1)+'</b></div>'+
+      (photo?'<img src="'+esc(photo.data)+'" alt="Foto '+(i+1)+' '+(side==='before'?'do antes':'do depois')+'">':'<div class="emptyPhoto">Nenhuma foto anexada.</div>')+
+      '<label for="cmpDate-'+id+'">Data da foto</label><input type="date" id="cmpDate-'+id+'" value="'+esc(slot.date)+'">'+
+      '<label for="cmpNote-'+id+'">Observação (opcional)</label><textarea id="cmpNote-'+id+'" maxlength="180" placeholder="Descreva o ponto fotografado">'+esc(slot.note)+'</textarea>'+
+      (photo?'<div class="entryActions">'+(i>0?'<button class="secondary" type="button" onclick="moveComparisonPhoto(\''+side+'\','+i+',-1)">↑ Subir</button>':'')+
+      (i<entries.length-1?'<button class="secondary" type="button" onclick="moveComparisonPhoto(\''+side+'\','+i+',1)">↓ Descer</button>':'')+
+      '<button class="secondary" type="button" onclick="removeComparisonPhoto(\''+side+'\','+i+')">Remover foto</button></div>':'')+'</div>';
+  }).join('')+(count>1?'<button class="secondary" type="button" onclick="copyComparisonDate(\''+side+'\')">Repetir a data da primeira foto</button>':'');
 }
 function setComparison(value){
   comparisonEpoch++;comparisonPending=0;comparison=cleanComparison(value);
   $('followArea').value=comparison.area;$('followAssessment').value=comparison.assessment;
-  for(const side of ['before','after']){
-    $(side+'Date').value=comparison[side].date;$(side+'Note').value=comparison[side].note;$(side+'File').value='';renderComparisonPhoto(side);
-  }
+  for(const side of ['before','after']){$(side+'File').value='';renderComparisonSide(side)}
   $('followDetails').open=false;
 }
 function openComparison(id){
   loadRecord(id);$('followDetails').open=true;$('followPanel').scrollIntoView({behavior:'smooth',block:'start'});
 }
-function removeComparisonPhoto(side){
-  if(comparisonPending)return alert('Aguarde a preparação da foto.');
+function removeComparisonPhoto(side,i){
+  if(comparisonPending)return alert('Aguarde a preparação das fotos.');
   if(!confirm('Remover esta foto do acompanhamento?'))return;
-  comparison[side].photo=null;$(side+'File').value='';renderComparisonPhoto(side);
+  syncComparisonForm();comparison[side].splice(i,1);if(!comparison[side].length)comparison[side].push(blankComparisonSlot());
+  $(side+'File').value='';renderComparisonSide(side);
+}
+function moveComparisonPhoto(side,i,direction){
+  if(comparisonPending)return;
+  syncComparisonForm();const entries=comparison[side],j=i+direction;if(j<0||j>=entries.length)return;
+  [entries[i],entries[j]]=[entries[j],entries[i]];renderComparisonSide(side);
+}
+function copyComparisonDate(side){
+  syncComparisonForm();const entries=comparison[side];
+  if(!entries[0].date)return alert('Informe primeiro a data da foto 1.');
+  if(entries.slice(1).some(x=>x.date&&x.date!==entries[0].date)&&!confirm('Substituir as datas diferentes pela data da primeira foto?'))return;
+  entries.forEach(x=>{if(x.photo)x.date=entries[0].date});renderComparisonSide(side);
 }
 async function compactComparisonPhoto(file){
-  // Compress only for the local report; the original photo in the gallery is untouched.
+  // Compress the copy embedded in the record, without changing the gallery original.
   if(!file.type.startsWith('image/'))throw Error('Formato de imagem inválido');
   const url=URL.createObjectURL(file);
   try{
     const img=new Image();await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=reject;img.src=url});
     if(!img.width||!img.height)throw Error('Imagem inválida');
-    const canvas=document.createElement('canvas');let size=1280,quality=.82,result='';
-    for(let i=0;i<9;i++){
+    const canvas=document.createElement('canvas');let size=1280,quality=.8,result='';
+    for(let i=0;i<11;i++){
       const scale=Math.min(1,size/Math.max(img.width,img.height));canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));
       const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);
       result=canvas.toDataURL('image/jpeg',quality);
-      if(result.length<=175000&&validPhotoData(result))return {name:file.name,data:result};
-      if(quality>.55)quality-=.11;else size=Math.round(size*.8);
+      if(result.length<=150000&&validPhotoData(result))return {name:file.name,data:result};
+      if(quality>.56)quality-=.1;else size=Math.round(size*.83);
     }
-    if(validPhotoData(result)&&result.length<=220000)return {name:file.name,data:result};
+    if(validPhotoData(result)&&result.length<=185000)return {name:file.name,data:result};
     throw Error('Foto grande demais');
   }finally{URL.revokeObjectURL(url)}
 }
-async function addComparisonPhoto(side,e){
-  const file=e.target.files?.[0];e.target.value='';if(!file)return;
-  if(comparisonPending){alert('Aguarde a preparação da outra foto.');return}
-  const epoch=comparisonEpoch;comparisonPending++;$(side+'Preview').innerHTML='<p class="muted">Preparando foto…</p>';
-  try{const photo=await compactComparisonPhoto(file);if(epoch!==comparisonEpoch)return;comparison[side].photo=photo;}
-  catch{if(epoch===comparisonEpoch)alert('Não foi possível carregar a foto. Tente uma imagem JPG ou PNG.');}
-  finally{if(epoch===comparisonEpoch){comparisonPending--;renderComparisonPhoto(side)}}
+async function addComparisonPhotos(side,e){
+  const files=Array.from(e.target.files||[]);e.target.value='';if(!files.length)return;
+  if(comparisonPending){alert('Aguarde a preparação das outras fotos.');return}
+  syncComparisonForm();const existing=comparison[side].filter(x=>x.photo).length,capacity=MAX_COMPARISON_PHOTOS-existing;
+  if(files.length>capacity){alert('Você pode adicionar mais '+capacity+' foto(s) nesta etapa. Selecione até esse limite.');return}
+  const epoch=comparisonEpoch;comparisonPending++;$(side+'File').disabled=true;$(side+'Count').textContent='Preparando fotos…';
+  const failed=[];
+  try{
+    for(const file of files){
+      let photo;
+      try{photo=await compactComparisonPhoto(file)}catch{failed.push(file.name);continue}
+      if(epoch!==comparisonEpoch)return;
+      syncComparisonForm();
+      const slot=comparison[side].find(x=>!x.photo);
+      if(slot)slot.photo=photo;else comparison[side].push({...blankComparisonSlot(),photo});
+    }
+    if(failed.length&&epoch===comparisonEpoch)alert('Não foi possível carregar '+failed.join(', ')+'. Tente em JPG ou PNG.');
+  }finally{if(epoch===comparisonEpoch){comparisonPending--;renderComparisonSide(side)}}
 }
 function comparisonHistoryHtml(o){
-  const c=cleanComparison(o.comparison);
-  if(!c.before.photo&&!c.after.photo&&!c.area&&!c.assessment&&!c.before.date&&!c.after.date&&!c.before.note&&!c.after.note)return '';
+  const c=cleanComparison(o.comparison),hasData=slot=>slot.photo||slot.date||slot.note;
+  if(!c.area&&!c.assessment&&![...c.before,...c.after].some(hasData))return '';
   return '<section class="recordDetails"><h3>Acompanhamento antes e depois</h3>'+
     (c.area?'<p><b>Local:</b> '+esc(c.area)+'</p>':'')+
-    ['before','after'].map(side=>{const v=c[side];return '<div class="product"><b>'+ (side==='before'?'Antes':'Depois')+'</b>'+(v.date?' · '+esc(brDate(v.date)):'')+(v.photo?'<img class="recordPhoto" src="'+esc(v.photo.data)+'" alt="Foto '+(side==='before'?'do antes':'do depois')+'">':'<p class="muted">Foto ainda não anexada.</p>')+(v.note?'<p style="white-space:pre-wrap">'+esc(v.note)+'</p>':'')+'</div>'}).join('')+
+    ['before','after'].map(side=>{const entries=c[side].filter(hasData),label=side==='before'?'Antes':'Depois';return '<h3>'+label+'</h3>'+
+      (entries.length?entries.map((v,i)=>'<div class="product"><b>Foto '+(i+1)+'</b>'+(v.date?' · '+esc(brDate(v.date)):'')+(v.photo?'<img class="recordPhoto" src="'+esc(v.photo.data)+'" alt="'+label+' - foto '+(i+1)+'">':'<p class="muted">Foto ainda não anexada.</p>')+(v.note?'<p style="white-space:pre-wrap">'+esc(v.note)+'</p>':'')+'</div>').join(''):'<p class="muted">Nenhuma foto anexada.</p>')}).join('')+
     (c.assessment?'<p style="white-space:pre-wrap"><b>Avaliação:</b> '+esc(c.assessment)+'</p>':'')+'</section>';
 }
 async function printComparison(){
-  if(comparisonPending){alert('Aguarde a preparação da foto.');return}
+  if(comparisonPending){alert('Aguarde a preparação das fotos.');return}
   const o=values(),c=cleanComparison(o.comparison);
   if(!o.farm.trim()){alert('Informe a fazenda.');return}
-  if(!c.before.photo||!c.after.photo||!c.before.date||!c.after.date){$('followDetails').open=true;$('followPanel').scrollIntoView({block:'start'});alert('Para gerar o relatório comparativo, anexe as duas fotos e informe as datas. É possível salvar o acompanhamento incompleto e terminar depois.');return}
-  if(c.after.date<c.before.date){alert('A data do depois não pode ser anterior à data do antes. Confira as datas.');return}
-  const photo=(side,label)=>{const x=c[side];return '<article class="comparePhoto"><div class="photoCaption"><span>'+label+'</span><span>'+esc(brDate(x.date))+'</span></div><img src="'+esc(x.photo.data)+'" alt="'+label+'">'+(x.note?'<p class="photoNote">'+esc(x.note)+'</p>':'')+'</article>'};
+  const before=c.before.filter(x=>x.photo),after=c.after.filter(x=>x.photo);
+  if(!before.length||!after.length||[...before,...after].some(x=>!x.date)){
+    $('followDetails').open=true;$('followPanel').scrollIntoView({block:'start'});
+    alert('Para gerar o relatório, anexe pelo menos uma foto de cada etapa e informe a data de cada foto. Você pode salvar o acompanhamento incompleto e terminar depois.');return;
+  }
+  const n=Math.max(before.length,after.length);
+  for(let i=0;i<Math.min(before.length,after.length);i++){if(after[i].date<before[i].date){alert('Na comparação '+(i+1)+', a data do depois é anterior à data do antes. Confira as datas e a ordem das fotos.');return}}
+  const photo=(x,label)=>'<article class="comparePhoto"><div class="photoCaption"><span>'+label+'</span>'+(x?'<span>'+esc(brDate(x.date))+'</span>':'')+'</div>'+(x?'<img src="'+esc(x.photo.data)+'" alt="'+label+'">'+(x.note?'<p class="photoNote">'+esc(x.note)+'</p>':''):'<div class="missingPhoto">Foto não anexada.</div>')+'</article>';
   const products=(o.products||[]).filter(p=>p.name).map(p=>p.name).join(' • ');
   const metadata=[o.owner?'Proprietário: '+o.owner:'',c.area?'Pasto / local: '+c.area:'',o.date?'Regulagem: '+brDate(o.date):'',products?'Produtos registrados: '+products:''].filter(Boolean);
-  $('printArea').innerHTML='<section class="followReport"><div class="reportHeader"><div class="reportBrand">AGROREGULA</div><h1>Relatório de acompanhamento</h1></div><div class="reportMeta"><b style="font-size:13pt">'+esc(o.farm)+'</b>'+metadata.map(x=>'<div>'+esc(x)+'</div>').join('')+'</div>'+photo('before','ANTES DA APLICAÇÃO')+photo('after','DEPOIS DA APLICAÇÃO')+(c.assessment?'<div class="assessment"><b>Avaliação técnica</b><p>'+esc(c.assessment)+'</p></div>':'')+'<div class="followFooter">'+(o.tech?'<b>'+esc(o.tech)+'</b>'+(o.crea?' • CREA: '+esc(o.crea):'')+'<br>':'')+'Registro visual das condições observadas nas datas indicadas. Não representa medição quantitativa de eficácia.</div></section>';
-  try{await Promise.all([...$('printArea').querySelectorAll('img')].map(img=>typeof img.decode==='function'?img.decode():Promise.resolve()));}
-  catch{alert('Não foi possível preparar uma das fotos para o PDF. Confira os anexos.');return}
+  const header='<div class="reportHeader"><div class="reportBrand">AGROREGULA</div><h1>Relatório de acompanhamento</h1></div><div class="reportMeta"><b style="font-size:13pt">'+esc(o.farm)+'</b>'+metadata.map(x=>'<div>'+esc(x)+'</div>').join('')+'</div>';
+  const footer='<div class="followFooter">'+(o.tech?'<b>'+esc(o.tech)+'</b>'+(o.crea?' • CREA: '+esc(o.crea):'')+'<br>':'')+'Registro visual das condições observadas nas datas indicadas. Não representa medição quantitativa de eficácia.</div>';
+  const pages=Array.from({length:n},(_,i)=>'<section class="followReport comparisonPage">'+header+(n>1?'<div class="pairCount">Comparação '+(i+1)+' de '+n+'</div>':'')+'<div class="comparisonRow compareStacked">'+photo(before[i],'ANTES DA APLICAÇÃO')+photo(after[i],'DEPOIS DA APLICAÇÃO')+'</div>'+(i===n-1&&c.assessment?'<div class="assessment"><b>Avaliação técnica</b><p>'+esc(c.assessment)+'</p></div>':'')+footer+'</section>');
+  $('printArea').innerHTML=pages.join('');
+  try{
+    await Promise.all([...$('printArea').querySelectorAll('img')].map(img=>typeof img.decode==='function'?img.decode():Promise.resolve()));
+    for(const row of $('printArea').querySelectorAll('.comparisonRow')){
+      const imgs=[...row.querySelectorAll('img')];
+      const portrait=imgs.length>0&&imgs.every(img=>img.naturalWidth>0&&img.naturalHeight>=img.naturalWidth);
+      if(portrait){row.classList.remove('compareStacked');row.classList.add('compareSideBySide')}
+    }
+  }catch{alert('Não foi possível preparar uma das fotos para o PDF. Confira os anexos.');return}
   window.print();
 }
 
